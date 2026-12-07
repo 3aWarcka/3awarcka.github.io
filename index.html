@@ -12,9 +12,9 @@
 * { box-sizing:border-box; }
 body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 40%,#17261c,var(--desk) 70%); color:var(--text);
   font:16px/1.55 system-ui,sans-serif; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px 16px; overflow-x:hidden; }
-h1,h2,h3,.sub,.tab,.btn,.slogan,.cover { font-family:"Zavarka",monospace; }
+h1,h2,h3,.sub,.tab,.subtab,.btn,.btn-sec,.slogan,.cover,.proj-num,.proj-title { font-family:"Zavarka",monospace; }
 .wrap { display:flex; justify-content:center; width:100%; max-width:1240px; }
-.wrap::before { content:""; width:140px; flex:none; }
+.wrap::before { content:""; width:156px; flex:none; }
 .book { position:relative; flex:1; min-width:0; max-width:1100px; height:min(700px, calc(100vh - 120px)); min-height:520px; perspective:2400px; z-index:2;
   border-radius:18px; box-shadow:0 30px 70px #000b; touch-action:pan-y; }
 .spread { position:absolute; inset:0; display:flex; }
@@ -29,32 +29,72 @@ h1,h2,h3,.sub,.tab,.btn,.slogan,.cover { font-family:"Zavarka",monospace; }
 h1 { margin:8px 0 0; font-size:clamp(34px,4.6vw,60px); font-weight:700; line-height:1; }
 h1 span { color:var(--lime); }
 .sub { font-size:20px; letter-spacing:6px; }
-h2 { margin:0 0 20px; font-size:38px; color:var(--lime); border-bottom:4px solid var(--orange); padding-bottom:6px; align-self:stretch; }
+h2 { margin:0 0 18px; font-size:clamp(26px,3vw,36px); color:var(--lime); border-bottom:4px solid var(--orange); padding-bottom:6px; align-self:stretch; }
 .slogan { font-size:clamp(24px,3vw,38px); line-height:1.25; color:var(--orange); margin:0; }
+.muted-note { margin-top:14px; color:var(--muted); font-size:14px; max-width:320px; }
 .lines { color:var(--muted); line-height:40px; min-height:480px; background:repeating-linear-gradient(transparent 0 39px, #ffffff1c 39px 40px); }
 .lines p { margin:0; }
-#list { display:grid; gap:20px; }
-article { padding:18px; background:#1d3427; border:3px solid var(--lime); box-shadow:7px 7px 0 #0a120d; }
-h3 { margin:0; font-size:23px; }
-article p { color:var(--muted); }
-.btn { display:inline-block; margin:4px 8px 0 0; padding:9px 16px; background:var(--orange); color:#17211b; text-decoration:none; font-size:18px; font-weight:700; border-radius:4px; transition:transform .12s, filter .12s; }
+
+/* Список проектов на главной странице раздела Проекты */
+#list { display:grid; gap:14px; }
+.proj-row { width:100%; display:flex; align-items:center; gap:14px; padding:12px 14px; background:#1d3427; border:2px solid var(--lime);
+  box-shadow:5px 5px 0 #0a120d; border-radius:8px; color:var(--text); text-align:left; cursor:pointer;
+  transition:transform .14s, border-color .14s, background .14s; }
+.proj-row:hover { transform:translate(-2px,-2px); border-color:var(--orange); background:#233f2f; }
+.proj-row:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #0a120d; }
+.proj-thumb { width:76px; height:54px; object-fit:cover; border-radius:6px; border:1px solid #355d46; flex:none; background:#14251c; }
+.proj-info { flex:1; min-width:0; }
+.proj-meta { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--orange); margin-bottom:2px; }
+.proj-num { font-size:14px; font-weight:700; color:#17211b; background:var(--lime); padding:1px 6px; border-radius:4px; }
+.proj-title { font-size:20px; line-height:1.2; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.proj-arrow { font-size:22px; color:var(--lime); flex:none; padding-left:4px; }
+
+/* Отдельная страница проекта */
+.proj-page-meta { display:inline-flex; align-items:center; gap:10px; font-size:13px; color:var(--orange); margin-bottom:10px; }
+.proj-desc { color:var(--muted); margin:12px 0 18px; line-height:1.65; }
+.proj-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+.btn { display:inline-block; padding:10px 18px; background:var(--orange); color:#17211b; text-decoration:none; font-size:18px; font-weight:700;
+  border-radius:6px; border:0; cursor:pointer; transition:transform .12s, filter .12s; }
 .btn:hover { filter:brightness(1.1); transform:translateY(-1px); }
-.card-cover { display:block; width:100%; max-height:190px; object-fit:cover; border-radius:6px; border:2px solid #2b4a38; margin:0 0 12px; }
+.btn-sec { display:inline-block; padding:10px 14px; background:#1d3427; color:var(--lime); border:2px solid var(--lime); border-radius:6px;
+  font-size:16px; cursor:pointer; transition:transform .12s, background .12s; }
+.btn-sec:hover { background:#274635; transform:translateY(-1px); }
+.card-cover { display:block; width:100%; max-height:240px; object-fit:cover; border-radius:8px; border:2px solid var(--lime); box-shadow:6px 6px 0 #0a120d;
+  margin:0 0 14px; cursor:zoom-in; }
 .card-tags { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px; }
 .tag { font-size:12px; padding:3px 8px; border-radius:4px; background:#14251c; color:var(--lime); border:1px solid #355d46; }
-.shots { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:10px 0 12px; }
-.shot-thumb { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:4px; border:1px solid #355d46; cursor:pointer; transition:transform .14s, border-color .14s; }
-.shot-thumb:hover { transform:scale(1.04); border-color:var(--orange); }
+.shots { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin:12px 0 0; }
+.shot-thumb { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:6px; border:1px solid #355d46; cursor:zoom-in; transition:transform .14s, border-color .14s; }
+.shot-thumb:hover { transform:scale(1.03); border-color:var(--orange); }
+.shot-hint { font-size:12px; color:var(--muted); margin-top:8px; }
 .lightbox { position:fixed; inset:0; z-index:999; background:rgba(10,18,13,.9); display:flex; align-items:center; justify-content:center; padding:20px; cursor:zoom-out; }
 .lightbox[hidden] { display:none; }
 .lightbox img { max-width:94vw; max-height:90vh; border-radius:8px; border:3px solid var(--lime); box-shadow:0 20px 60px #000c; }
-nav { position:relative; z-index:1; display:flex; flex-direction:column; gap:10px; padding-top:48px; width:140px; flex:none; }
-.tab { width:124px; min-height:52px; margin-left:-6px; padding:8px 12px 8px 18px; border:0; border-radius:0 10px 10px 0; cursor:pointer;
-  color:#17211b; font-size:20px; text-align:left; box-shadow:4px 5px 10px #0007; transition:width .15s, transform .12s, filter .12s; }
-.tab:hover { width:132px; filter:brightness(1.08); }
+
+/* Закладки и раздвигающиеся подзакладки проектов со скроллом */
+nav { position:relative; z-index:1; display:flex; flex-direction:column; gap:8px; padding-top:32px; width:156px; flex:none;
+  max-height:min(700px, calc(100vh - 120px)); }
+.tab { width:132px; min-height:48px; margin-left:-6px; padding:8px 12px 8px 18px; border:0; border-radius:0 10px 10px 0; cursor:pointer;
+  color:#17211b; font-size:20px; text-align:left; box-shadow:4px 5px 10px #0007; flex:none; transition:width .15s, transform .12s, filter .12s; }
+.tab:hover { width:142px; filter:brightness(1.08); }
 .tab:active, .tab.pressed { transform:translateX(-6px) scale(.9); filter:brightness(.85); }
-.tab[aria-selected="true"] { width:140px; box-shadow:6px 7px 14px #0009; }
-.tab:focus-visible, .cover:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+.tab[aria-selected="true"] { width:150px; box-shadow:6px 7px 14px #0009; }
+.tab:focus-visible, .subtab:focus-visible, .cover:focus-visible, .proj-row:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+
+.subtabs { display:flex; flex-direction:column; gap:6px; margin-left:-6px; max-height:0; opacity:0; overflow:hidden; pointer-events:none;
+  transition:max-height .32s cubic-bezier(.4,0,.2,1), opacity .22s ease, margin .22s ease;
+  scrollbar-width:thin; scrollbar-color:#b8f04a #14251c; }
+.subtabs.open { max-height:min(230px, calc(100vh - 410px)); min-height:0; opacity:1; overflow-y:auto; pointer-events:auto; padding:2px 4px 4px 0; }
+.subtabs::-webkit-scrollbar { width:5px; }
+.subtabs::-webkit-scrollbar-track { background:#101d16; border-radius:4px; }
+.subtabs::-webkit-scrollbar-thumb { background:#b8f04a88; border-radius:4px; }
+.subtab { width:122px; min-height:34px; padding:6px 10px 6px 14px; border:0; border-radius:0 8px 8px 0; cursor:pointer;
+  background:#9bd439; color:#14251c; font-size:14px; line-height:1.15; text-align:left; flex:none;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  box-shadow:3px 3px 8px #0006; transition:width .14s, background .14s, transform .1s; }
+.subtab:hover { width:132px; background:#b8f04a; }
+.subtab[aria-selected="true"] { width:140px; background:var(--orange); color:#17211b; font-weight:700; box-shadow:4px 4px 10px #0009; }
+
 .wrap { transition:transform .7s cubic-bezier(.45,.05,.35,1); }
 .wrap.shut { transform:translateX(var(--shift,0px)); }
 .shut .book, .moving .book { box-shadow:none; }
@@ -73,7 +113,7 @@ nav { position:relative; z-index:1; display:flex; flex-direction:column; gap:10p
 @keyframes blink { 50% { opacity:.35; } }
 .cover:hover .board { filter:brightness(1.1); }
 .cover:active .board { transform:scale(.98); }
-@media (prefers-reduced-motion:reduce) { .wrap { transition:none; } .hint { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .wrap, .subtabs { transition:none; } .hint { animation:none; } }
 .under .left, .over .right { visibility:hidden; }
 .spread.under { z-index:2; } .spread.under .left { visibility:visible; } .spread.under .right { visibility:hidden; }
 .spread.over { z-index:1; } .spread.over .left { visibility:hidden; } .spread.over .right { visibility:visible; }
@@ -95,9 +135,12 @@ nav { position:relative; z-index:1; display:flex; flex-direction:column; gap:10p
   .logo svg { width:110px; height:110px; }
   h1 { font-size:34px; } .sub { font-size:16px; letter-spacing:3px; } h2 { font-size:28px; }
   .lines { min-height:240px; }
-  nav { width:42px; padding-top:20px; gap:6px; }
-  .tab, .tab:hover { width:36px; min-height:68px; padding:8px 4px; writing-mode:vertical-rl; font-size:15px; text-align:center; }
+  nav { width:44px; padding-top:16px; gap:5px; max-height:calc(100vh - 100px); }
+  .tab, .tab:hover { width:36px; min-height:62px; padding:8px 4px; writing-mode:vertical-rl; font-size:15px; text-align:center; }
   .tab[aria-selected="true"] { width:42px; }
+  .subtabs.open { max-height:170px; }
+  .subtab, .subtab:hover { width:32px; min-height:54px; padding:6px 3px; writing-mode:vertical-rl; font-size:12px; text-align:center; }
+  .subtab[aria-selected="true"] { width:38px; }
   .leaf.next, .leaf.prev { left:0; width:100%; transform-origin:left center; }
   .leaf .spread { height:100%; }
   .cover { left:0; width:100%; }
@@ -114,12 +157,16 @@ nav { position:relative; z-index:1; display:flex; flex-direction:column; gap:10p
       <div class="half right middle"><p class="slogan">Дай игре настояться</p></div>
     </section>
     <section class="spread" id="projects" role="tabpanel" hidden>
-      <div class="half left middle"><h2>Проекты</h2><p class="slogan">Мы всё это заварили</p></div>
+      <div class="half left middle">
+        <h2>Проекты</h2>
+        <p class="slogan">Мы всё это заварили</p>
+        <p class="muted-note">Выбери проект в списке справа или в раскрывающихся закладках сбоку.</p>
+      </div>
       <div class="half right"><div id="list"></div></div>
     </section>
     <section class="spread" id="about" role="tabpanel" hidden>
       <div class="half left middle"><h2>О нас</h2><p class="slogan">За WARCK стоит</p></div>
-      <div class="half right"><div class="lines"><p>3aWARCKa — независимая инди-студия. Делаем уютные 3D-тайкуны и браузерные игры на Godot. Дай игре настояться — и она обязательно зайдёт!</p></div></div>
+      <div class="half right"><div class="lines"><p>3aWARCKa — независимая инди-студия. Делаем уютные 3D-тайкуны, браузерные игры на Godot и полезные инструменты для геймдизайна. Дай игре настояться — и она обязательно зайдёт!</p></div></div>
     </section>
     <section class="spread" id="empty1" role="tabpanel" hidden>
       <div class="half left "><h2>Чистый лист</h2><div class="lines"></div></div>
@@ -143,7 +190,7 @@ nav { position:relative; z-index:1; display:flex; flex-direction:column; gap:10p
 </div>
 
 <script>
-// Закладки: id раздела, подпись, цвет стикера. Пустую можно назвать, вписав label.
+// Основные закладки справа
 const tabs = [
   { id: "studio",   label: "Студия",  color: "#ff9f43" },
   { id: "projects", label: "Проекты", color: "#b8f04a" },
@@ -153,15 +200,36 @@ const tabs = [
   { id: "empty3",   label: "",        color: "#c3a6ff" }
 ];
 
-// Проекты. play - путь к веб-игре, driveId - ID файла на Google Диске.
+// Проекты студии: каждый получает строку в списке Проектов, мелкую закладку и отдельную страницу.
 const projects = [
   {
+    id: "project-1",
+    num: "01",
+    date: "07.12.2026",
     title: "Tycoon Apex Track (Beta)",
+    shortTitle: "01. Tycoon Apex Track",
     cover: "assets/tat/cover.png",
+    thumb: "assets/tat/shot1.png",
     tags: ["3D Tycoon", "RC Гонки", "Web / Mobile", "RU / EN / 中文"],
     about: "Преврати солнечный балкон в легендарный RC-автодром! Собирай трассы, следи за износом 4 машинок, ставь веб-камеры для стрима, лови донаты от фанатов и подписывай спонсоров.",
     shots: ["assets/tat/shot1.png", "assets/tat/shot2.png", "assets/tat/shot3.png", "assets/tat/shot4.png"],
     play: "games/tycoon-apex-track/index.html",
+    playLabel: "Играть в браузере (Beta)",
+    driveId: ""
+  },
+  {
+    id: "project-2",
+    num: "02",
+    date: "04.12.2026",
+    title: "Барабан игровых идей",
+    shortTitle: "02. Барабан идей",
+    cover: "assets/baraban/cover.png",
+    thumb: "assets/baraban/cover.png",
+    tags: ["Веб-инструмент", "Геймдизайн", "Генератор", "HTML5"],
+    about: "Слот-автомат для поиска вдохновения и необычных игровых концептов: крути три барабана (жанр, тема, механика), фиксируй удачные выпадения и собирай свежие идеи для новых прототипов.",
+    shots: [],
+    play: "games/baraban-idey/index.html",
+    playLabel: "Открыть Барабан",
     driveId: ""
   }
 ];
@@ -172,44 +240,119 @@ function add(parent, tag, text) {
   parent.appendChild(el);
   return el;
 }
+
 const lb = document.createElement("div");
 lb.className = "lightbox";
 lb.hidden = true;
 const lbImg = document.createElement("img");
-lbImg.alt = "Скриншот игры";
+lbImg.alt = "Скриншот проекта";
 lb.appendChild(lbImg);
 lb.onclick = () => { lb.hidden = true; };
 document.body.appendChild(lb);
 
-function link(parent, text, url) {
+function openShot(src, alt) {
+  lbImg.src = src;
+  lbImg.alt = alt || "Скриншот проекта";
+  lb.hidden = false;
+}
+
+function linkBtn(parent, text, url) {
   const a = add(parent, "a", text);
   a.className = "btn";
   a.href = url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
+  return a;
 }
-for (const p of projects) {
-  const card = add(document.getElementById("list"), "article", "");
-  if (p.cover) {
-    const img = document.createElement("img");
-    img.className = "card-cover";
-    img.src = p.cover;
-    img.alt = p.title;
-    card.appendChild(img);
-  }
-  add(card, "h3", p.title);
-  if (p.tags && p.tags.length) {
-    const row = document.createElement("div");
-    row.className = "card-tags";
-    p.tags.forEach(tg => {
-      const sp = document.createElement("span");
-      sp.className = "tag";
-      sp.textContent = tg;
-      row.appendChild(sp);
+
+const nav = document.querySelector("nav");
+const book = document.querySelector(".book");
+const ringsEl = book.querySelector(".rings");
+const listEl = document.getElementById("list");
+
+// Собираем порядок всех разворотов: Студия -> Проекты -> Страницы проектов -> О нас -> Пустые
+const pages = [];
+tabs.forEach(t => {
+  pages.push({ id: t.id, tabId: t.id, isProject: false });
+  if (t.id === "projects") {
+    projects.forEach(p => {
+      pages.push({ id: p.id, tabId: "projects", isProject: true, project: p });
     });
-    card.appendChild(row);
   }
-  add(card, "p", p.about);
+});
+const pageIndex = id => pages.findIndex(x => x.id === id);
+
+// Генерируем список на странице Проектов и отдельные развороты для каждого проекта
+projects.forEach(p => {
+  // 1) Элемент списка справа на странице "Проекты"
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "proj-row";
+  row.onclick = () => go(pageIndex(p.id));
+
+  const thumb = document.createElement("img");
+  thumb.className = "proj-thumb";
+  thumb.src = p.thumb || p.cover;
+  thumb.alt = p.title;
+  row.appendChild(thumb);
+
+  const info = document.createElement("div");
+  info.className = "proj-info";
+  const meta = document.createElement("div");
+  meta.className = "proj-meta";
+  add(meta, "span", "№" + p.num).className = "proj-num";
+  add(meta, "span", p.date);
+  info.appendChild(meta);
+  add(info, "div", p.title).className = "proj-title";
+  row.appendChild(info);
+
+  add(row, "span", "→").className = "proj-arrow";
+  listEl.appendChild(row);
+
+  // 2) Отдельный разворот проекта
+  const sec = document.createElement("section");
+  sec.className = "spread";
+  sec.id = p.id;
+  sec.setAttribute("role", "tabpanel");
+  sec.hidden = true;
+
+  const left = document.createElement("div");
+  left.className = "half left";
+  const pMeta = document.createElement("div");
+  pMeta.className = "proj-page-meta";
+  add(pMeta, "span", "№" + p.num).className = "proj-num";
+  add(pMeta, "span", "Опубликовано: " + p.date);
+  left.appendChild(pMeta);
+
+  add(left, "h2", p.title);
+  if (p.tags && p.tags.length) {
+    const tRow = document.createElement("div");
+    tRow.className = "card-tags";
+    p.tags.forEach(tg => add(tRow, "span", tg).className = "tag");
+    left.appendChild(tRow);
+  }
+  add(left, "p", p.about).className = "proj-desc";
+
+  const actions = document.createElement("div");
+  actions.className = "proj-actions";
+  if (p.play) linkBtn(actions, p.playLabel || "Запустить", p.play);
+  if (p.driveId) linkBtn(actions, "Скачать APK", "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(p.driveId));
+  const backBtn = add(actions, "button", "← Все проекты");
+  backBtn.type = "button";
+  backBtn.className = "btn-sec";
+  backBtn.onclick = () => go(pageIndex("projects"));
+  left.appendChild(actions);
+
+  const right = document.createElement("div");
+  right.className = "half right";
+  if (p.cover) {
+    const cov = document.createElement("img");
+    cov.className = "card-cover";
+    cov.src = p.cover;
+    cov.alt = p.title;
+    cov.onclick = () => openShot(p.cover, p.title);
+    right.appendChild(cov);
+  }
   if (p.shots && p.shots.length) {
     const grid = document.createElement("div");
     grid.className = "shots";
@@ -218,34 +361,52 @@ for (const p of projects) {
       th.className = "shot-thumb";
       th.src = src;
       th.alt = p.title + " — скриншот " + (idx + 1);
-      th.onclick = () => { lbImg.src = src; lb.hidden = false; };
+      th.onclick = () => openShot(src, th.alt);
       grid.appendChild(th);
     });
-    card.appendChild(grid);
+    right.appendChild(grid);
   }
-  if (p.play) link(card, "Играть в браузере (Beta)", p.play);
-  if (p.driveId) link(card, "Скачать APK",
-    "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(p.driveId));
-}
+  add(right, "p", "Нажмите на картинку, чтобы увеличить.").className = "shot-hint";
 
-const nav = document.querySelector("nav");
-const book = document.querySelector(".book");
+  sec.appendChild(left);
+  sec.appendChild(right);
+  book.insertBefore(sec, ringsEl);
+});
+
 const narrow = window.matchMedia("(max-width:760px)");
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 let current = 0, busy = false, wanted = null;
-const page = i => document.getElementById(tabs[i].id);
+const page = i => document.getElementById(pages[i].id);
+
+let subtabsBox = null;
 
 function mark(i) {
-  tabs.forEach((t, n) => document.getElementById("tab-" + t.id).setAttribute("aria-selected", !shut && n === i));
-  // В некоторых окнах предпросмотра менять адрес запрещено: книга листается и без этого.
-  try { history.replaceState(null, "", shut ? location.pathname : "#" + tabs[i].id); } catch (e) {}
+  const cur = pages[i];
+  const inProjectsBranch = !shut && (cur.id === "projects" || cur.isProject);
+  tabs.forEach(t => {
+    const el = document.getElementById("tab-" + t.id);
+    if (el) el.setAttribute("aria-selected", !shut && cur.tabId === t.id);
+  });
+  if (subtabsBox) {
+    subtabsBox.classList.toggle("open", inProjectsBranch);
+    projects.forEach(p => {
+      const st = document.getElementById("subtab-" + p.id);
+      if (st) {
+        const active = !shut && cur.id === p.id;
+        st.setAttribute("aria-selected", active);
+        if (active) st.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
+  }
+  try { history.replaceState(null, "", shut ? location.pathname : "#" + cur.id); } catch (e) {}
 }
+
 function copy(el) {
   const c = el.cloneNode(true);
   c.removeAttribute("id");
   c.removeAttribute("role");
   c.hidden = false;
-  c.querySelectorAll("[id]").forEach(x => x.id === "list" ? (x.style.cssText = "display:grid;gap:20px", x.removeAttribute("id")) : x.removeAttribute("id"));
+  c.querySelectorAll("[id]").forEach(x => x.id === "list" ? (x.style.cssText = "display:grid;gap:14px", x.removeAttribute("id")) : x.removeAttribute("id"));
   c.setAttribute("aria-hidden", "true");
   c.inert = true;
   return c;
@@ -262,7 +423,6 @@ function face(leaf, name, content) {
 const wrap = document.querySelector(".wrap");
 const cover = document.querySelector(".cover");
 let shut = true;
-// Закрытая книга стоит посередине: сдвигаем её на четверть ширины разворота.
 function place() { wrap.style.setProperty("--shift", -book.offsetWidth / 4 + "px"); }
 function showShut(value) {
   shut = value;
@@ -275,10 +435,9 @@ function finish() {
   wanted = null;
   if (w !== null) go(w);
 }
-// Открытие (open = true) и закрытие обложки.
 function swing(open, i) {
   const spread = page(i);
-  tabs.forEach((t, n) => page(n).hidden = n !== i);
+  pages.forEach((p, n) => page(n).hidden = n !== i);
   current = i;
   if (calm.matches || !book.animate) { showShut(!open); mark(i); return; }
   busy = true;
@@ -304,7 +463,6 @@ function swing(open, i) {
   wrap.classList.remove("shut");
   cover.hidden = true;
   if (wide) spread.classList.add(open ? "over" : "under");
-  // При закрытии книга сначала складывается, потом возвращается в центр.
   const timing = { duration: 900, delay: open && wide ? 350 : 0, easing: "cubic-bezier(.45,.05,.35,1)", fill: "both" };
   book.appendChild(leaf);
   mark(i);
@@ -318,7 +476,7 @@ function swing(open, i) {
   };
 }
 function go(i) {
-  if (i >= tabs.length) return;
+  if (i < -1 || i >= pages.length) return;
   if (busy) { wanted = i; return; }
   if (shut) { if (i >= 0) swing(true, i); return; }
   if (i < 0) { swing(false, 0); return; }
@@ -333,13 +491,11 @@ function go(i) {
   leaf.setAttribute("aria-hidden", "true");
   let frames;
   if (narrow.matches) {
-    // Телефон: одна страница, поворачивается вокруг левого края.
     face(leaf, "front", copy(forward ? from : to));
     const turn = [0, -75, -100].map((deg, n) => ({ transform: "rotateY(" + deg + "deg)", opacity: n < 2 ? 1 : 0 }));
     frames = forward ? turn : turn.slice().reverse();
     if (forward) { from.hidden = true; to.hidden = false; }
   } else {
-    // Широкий экран: лист переворачивается через корешок.
     const near = forward ? ".right" : ".left", far = forward ? ".left" : ".right";
     face(leaf, "front", copy(from.querySelector(near)));
     face(leaf, "back", copy(to.querySelector(far)));
@@ -361,7 +517,7 @@ function go(i) {
   };
 }
 
-tabs.forEach((t, i) => {
+tabs.forEach((t, idx) => {
   const b = add(nav, "button", t.label);
   b.type = "button";
   b.className = "tab";
@@ -369,21 +525,44 @@ tabs.forEach((t, i) => {
   b.style.background = t.color;
   b.setAttribute("role", "tab");
   b.setAttribute("aria-controls", t.id);
-  if (!t.label) b.setAttribute("aria-label", "Пустая закладка " + (i - 2));
+  if (!t.label) b.setAttribute("aria-label", "Пустая закладка " + (idx - 2));
   b.onclick = () => {
     b.classList.add("pressed");
     setTimeout(() => b.classList.remove("pressed"), 160);
-    go(i);
+    go(pageIndex(t.id));
   };
+  if (t.id === "projects") {
+    subtabsBox = document.createElement("div");
+    subtabsBox.className = "subtabs";
+    subtabsBox.id = "project-subtabs";
+    subtabsBox.setAttribute("aria-label", "Проекты");
+    projects.forEach(p => {
+      const sb = add(subtabsBox, "button", p.shortTitle || ("№" + p.num + " " + p.title));
+      sb.type = "button";
+      sb.className = "subtab";
+      sb.id = "subtab-" + p.id;
+      sb.title = p.title;
+      sb.setAttribute("role", "tab");
+      sb.setAttribute("aria-controls", p.id);
+      sb.onclick = () => {
+        sb.classList.add("pressed");
+        setTimeout(() => sb.classList.remove("pressed"), 140);
+        go(pageIndex(p.id));
+      };
+    });
+    nav.appendChild(subtabsBox);
+  }
 });
+
 const target = () => (wanted !== null ? wanted : shut ? -1 : current);
 cover.onclick = () => go(0);
 cover.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(0); } };
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !lb.hidden) { lb.hidden = true; return; }
   if (e.key === "ArrowRight") go(target() + 1);
   if (e.key === "ArrowLeft" && target() >= 0) go(target() - 1);
 });
-// Перелистывание пальцем или мышью
+
 let start = null;
 book.addEventListener("pointerdown", e => { start = e.target.closest("a, button, img") ? null : [e.clientX, e.clientY]; });
 book.addEventListener("pointerup", e => {
@@ -392,12 +571,12 @@ book.addEventListener("pointerup", e => {
   start = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && !(dx > 0 && target() < 0)) go(target() + (dx < 0 ? 1 : -1));
 });
-function fromHash() { return tabs.findIndex(t => t.id === location.hash.slice(1)); }
+
+function fromHash() { return pageIndex(location.hash.slice(1)); }
 const first = fromHash();
 wrap.style.transition = "none";
 place();
 window.addEventListener("resize", place);
-// По ссылке на раздел книга уже открыта, иначе видна обложка.
 if (first > 0) { page(0).hidden = true; page(first).hidden = false; current = first; showShut(false); }
 else showShut(true);
 mark(current);

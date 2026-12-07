@@ -1,0 +1,1752 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Барабан игровых идей</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&amp;family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  box-sizing:border-box;
+  --bg-deep:#10081c;
+  --bg-glow:#2b1544;
+  --cab-top:#9b1830;
+  --cab-mid:#6e0f22;
+  --cab-dark:#420814;
+  --brass-1:#fff1b8;
+  --brass-2:#e7b84b;
+  --brass-3:#a87419;
+  --brass-4:#5e3e08;
+  --chrome-1:#f4f7fb;
+  --chrome-2:#aeb8c7;
+  --chrome-3:#5a6475;
+  --panel-dark:#171824;
+  --panel-mid:#232538;
+  --drum-top:#b8b1a3;
+  --drum-mid:#fffdf6;
+  --drum-bot:#afa797;
+  --ink:#1b1622;
+  --fg:#f6f4ff;
+  --mute:#b8b4d0;
+  --led-bg:#140e06;
+  --led-fg:#ffb636;
+  --ok:#3dd68c;
+  --err:#ff5c72;
+  --warn:#ffd166;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]:not([hidden=until-found i]){display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(36px + env(safe-area-inset-bottom,0px));
+  font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--fg);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(231,184,75,.16),transparent 52%),
+    radial-gradient(circle at 50% 35%,var(--bg-glow) 0%,var(--bg-deep) 74%);
+}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--brass-1);outline-offset:2px}
+
+.machine-stage{
+  max-width:1020px;
+  margin:0 auto;
+  position:relative;
+}
+@media(min-width:920px){
+  .machine-stage{padding-right:66px}
+}
+
+/* Slot Machine Cabinet */
+.cabinet{
+  position:relative;
+  border-radius:28px 28px 22px 22px;
+  padding:16px;
+  background:
+    linear-gradient(160deg,var(--cab-top) 0%,var(--cab-mid) 46%,var(--cab-dark) 100%);
+  border:4px solid var(--brass-2);
+  box-shadow:
+    inset 0 2px 0 rgba(255,245,200,.55),
+    inset 0 -8px 18px rgba(0,0,0,.65),
+    0 24px 55px rgba(0,0,0,.72),
+    0 0 0 3px var(--brass-4);
+}
+.cabinet::before{
+  content:"";
+  position:absolute;
+  inset:7px;
+  border-radius:20px 20px 15px 15px;
+  border:2px solid rgba(255,222,130,.28);
+  pointer-events:none;
+}
+
+/* Corner Rivets */
+.rivet{
+  position:absolute;
+  width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--brass-1),var(--brass-2) 55%,var(--brass-4));
+  box-shadow:0 1px 2px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.7);
+  z-index:2;
+}
+.rivet.tl{top:12px;left:12px}.rivet.tr{top:12px;right:12px}
+.rivet.bl{bottom:12px;left:12px}.rivet.br{bottom:12px;right:12px}
+
+/* Marquee Crown */
+.marquee{
+  position:relative;
+  text-align:center;
+  padding:16px 18px 14px;
+  margin-bottom:14px;
+  border-radius:18px 18px 12px 12px;
+  background:
+    radial-gradient(circle at 50% 25%,#4e122c,#1b0714 82%);
+  border:3px solid var(--brass-2);
+  box-shadow:
+    inset 0 0 24px rgba(255,180,60,.24),
+    0 6px 16px rgba(0,0,0,.5);
+}
+.marquee h1{
+  font-family:"Russo One",Impact,"Arial Black",sans-serif;
+  font-weight:400;
+  font-size:clamp(22px,4vw,36px);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  margin:0 0 10px;
+  color:#ffe99d;
+  text-shadow:
+    0 2px 0 #703906,
+    0 4px 12px rgba(255,184,48,.55);
+}
+.bulbs{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  max-width:740px;
+  margin:0 auto;
+  padding:4px 8px 0;
+}
+.bulb{
+  width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fffbe0,#ffb72b 65%,#7a4a05);
+  box-shadow:0 0 8px 2px rgba(255,208,82,.65);
+  opacity:.45;
+  animation:bulbIdle 1.8s infinite alternate;
+}
+.bulb:nth-child(even){animation-delay:.9s}
+.cabinet.is-spinning .bulb{
+  animation:bulbChase .42s linear infinite;
+}
+.cabinet.is-spinning .bulb:nth-child(3n+1){animation-delay:0s}
+.cabinet.is-spinning .bulb:nth-child(3n+2){animation-delay:.14s}
+.cabinet.is-spinning .bulb:nth-child(3n){animation-delay:.28s}
+.cabinet.is-win .bulb{
+  animation:bulbWin .28s ease-in-out infinite alternate;
+}
+@keyframes bulbIdle{
+  from{opacity:.42;transform:scale(.95)}
+  to{opacity:1;transform:scale(1.08);box-shadow:0 0 12px 3px rgba(255,220,108,.9)}
+}
+@keyframes bulbChase{
+  0%,100%{opacity:.35;transform:scale(.9)}
+  50%{opacity:1;transform:scale(1.18);box-shadow:0 0 14px 4px rgba(255,235,140,.98)}
+}
+@keyframes bulbWin{
+  from{opacity:.55;background:radial-gradient(circle,#fff,#ffe066)}
+  to{opacity:1;transform:scale(1.22);box-shadow:0 0 16px 5px rgba(255,244,150,1)}
+}
+
+/* Top Utility Bar */
+.topbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:linear-gradient(180deg,#231f33,#161422);
+  border:1px solid rgba(255,220,130,.28);
+}
+.topbar-hint{
+  margin:0;
+  color:var(--mute);
+  font-size:13px;
+  flex:1 1 260px;
+}
+.topbar-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.btn-chrome{
+  cursor:pointer;
+  border-radius:9px;
+  padding:8px 13px;
+  font-weight:600;
+  font-size:13px;
+  color:#f5f6fb;
+  background:linear-gradient(180deg,#3b4157,#252938);
+  border:1px solid #59607a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.45);
+  transition:transform .08s,filter .15s,border-color .15s;
+}
+.btn-chrome:hover:not(:disabled){filter:brightness(1.12)}
+.btn-chrome:active:not(:disabled){transform:translateY(1px)}
+.btn-chrome:disabled{opacity:.55;cursor:default}
+.btn-chrome[aria-expanded="true"]{
+  border-color:var(--brass-2);
+  background:linear-gradient(180deg,#4c3d1e,#2b2210);
+  color:#ffe9a3;
+}
+.btn-save{
+  border-color:#4e7c64;
+  background:linear-gradient(180deg,#26543d,#183628);
+}
+.btn-save.is-dirty{
+  border-color:#ffd166;
+  color:#1c1303;
+  background:linear-gradient(180deg,#ffe17d,#ebb02d);
+  box-shadow:0 0 16px rgba(255,204,70,.55),inset 0 1px 0 rgba(255,255,255,.7);
+  animation:savePulse 1.6s ease-in-out infinite;
+}
+@keyframes savePulse{
+  0%,100%{box-shadow:0 0 10px rgba(255,204,70,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+  50%{box-shadow:0 0 22px rgba(255,214,92,.88),inset 0 1px 0 rgba(255,255,255,.9)}
+}
+
+/* Database / Settings Drawer */
+#cfg{
+  margin-bottom:16px;
+  padding:16px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#1f2133,#151624);
+  border:2px solid var(--brass-2);
+  box-shadow:inset 0 2px 12px rgba(0,0,0,.55);
+}
+.cfg-head{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.cfg-head h2{
+  font-family:"Russo One",sans-serif;
+  font-weight:400;
+  font-size:18px;
+  margin:0;
+  color:#ffe394;
+}
+.tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.tab-btn{
+  cursor:pointer;
+  padding:6px 12px;
+  border-radius:8px;
+  border:1px solid #454a66;
+  background:#272a40;
+  color:var(--mute);
+  font-weight:600;
+  font-size:13px;
+}
+.tab-btn.active{
+  background:linear-gradient(180deg,#f5ca5c,#c98f22);
+  border-color:#ffe7a0;
+  color:#1f1505;
+}
+#add{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:10px;
+}
+#add select,#filter{
+  background:#12131f;
+  color:var(--fg);
+  border:1px solid #494f6d;
+  border-radius:8px;
+  padding:9px 10px;
+}
+#val{
+  flex:1 1 220px;
+  min-width:0;
+  background:#12131f;
+  color:var(--fg);
+  border:1px solid #494f6d;
+  border-radius:8px;
+  padding:9px 12px;
+}
+.btn-add{
+  cursor:pointer;
+  padding:9px 16px;
+  border-radius:8px;
+  border:1px solid #72e6ab;
+  background:linear-gradient(180deg,#2d9e68,#1c6b45);
+  color:#fff;
+  font-weight:700;
+}
+.btn-add:hover:not(:disabled){filter:brightness(1.1)}
+#note{
+  margin:8px 0 10px;
+  min-height:24px;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:13.5px;
+  font-weight:600;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  color:var(--mute);
+}
+#note:empty{display:none}
+#note.is-ok{
+  background:rgba(61,214,140,.13);
+  border-color:rgba(61,214,140,.45);
+  color:#9cf5c9;
+}
+#note.is-error{
+  background:rgba(255,92,114,.18);
+  border-color:rgba(255,92,114,.75);
+  color:#ffc2cb;
+  animation:shake .36s ease-in-out;
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-4px)}
+}
+.filter-row{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-bottom:10px;
+}
+#filter{flex:1 1 200px;min-width:0}
+.items-scroll{
+  max-height:220px;
+  overflow-y:auto;
+  padding:4px 2px;
+}
+#items-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 8px 5px 11px;
+  border-radius:999px;
+  background:#282c42;
+  border:1px solid #484f70;
+  font-size:13px;
+  color:var(--fg);
+  max-width:100%;
+}
+.chip span{overflow-wrap:anywhere}
+.chip button{
+  cursor:pointer;
+  border:0;
+  width:20px;height:20px;
+  border-radius:50%;
+  background:rgba(255,92,114,.2);
+  color:#ff9aa8;
+  font-size:12px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  padding:0;
+}
+.chip button:hover{background:#ff5c72;color:#fff}
+.chip.dup-flash{
+  border-color:#ff5c72;
+  background:rgba(255,92,114,.32);
+  box-shadow:0 0 14px rgba(255,92,114,.85);
+}
+
+/* Recessed Chrome Reel Window */
+.reel-bezel{
+  position:relative;
+  padding:16px 20px;
+  border-radius:16px;
+  background:
+    linear-gradient(180deg,#1a1d28 0%,#0c0d14 55%,#1b1e29 100%);
+  border:4px solid var(--chrome-2);
+  box-shadow:
+    inset 0 8px 22px rgba(0,0,0,.88),
+    inset 0 -4px 12px rgba(0,0,0,.7),
+    0 2px 0 rgba(255,255,255,.35);
+}
+.payline-arrow{
+  position:absolute;
+  top:97px;
+  width:0;height:0;
+  border-top:9px solid transparent;
+  border-bottom:9px solid transparent;
+  z-index:4;
+  filter:drop-shadow(0 0 5px rgba(255,196,48,.9));
+}
+.payline-arrow.left{left:4px;border-left:12px solid #ffd24d}
+.payline-arrow.right{right:4px;border-right:12px solid #ffd24d}
+
+.reels{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  position:relative;
+}
+@media(max-width:740px){
+  .reels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .payline-arrow{display:none}
+}
+@media(max-width:420px){
+  .reels{grid-template-columns:1fr}
+}
+
+.reel{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:10px;
+  border-radius:12px;
+  background:linear-gradient(180deg,#2b2f40,#1c1f2b);
+  border:2px solid #4b526a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+  min-width:0;
+}
+.reel.fixed{
+  border-color:#ffd24d;
+  box-shadow:0 0 14px rgba(255,204,64,.35),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.reel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.reel-head b{
+  font-size:11.5px;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:#d9deef;
+}
+.hold-badge{
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.06em;
+  padding:2px 6px;
+  border-radius:5px;
+  background:#ffd24d;
+  color:#261800;
+  opacity:0;
+  transform:scale(.9);
+  transition:opacity .15s,transform .15s;
+}
+.reel.fixed .hold-badge{opacity:1;transform:scale(1)}
+
+/* Curved Physical Drum Window */
+.drum{
+  position:relative;
+  height:124px;
+  border-radius:10px;
+  overflow:hidden;
+  border:3px solid #2b2722;
+  background:
+    linear-gradient(180deg,
+      #8b8374 0%,
+      #dfd8c9 16%,
+      #fffef9 38%,
+      #ffffff 50%,
+      #fffef9 62%,
+      #d6cebe 84%,
+      #7c7466 100%);
+  box-shadow:
+    inset 0 8px 14px rgba(0,0,0,.48),
+    inset 0 -8px 14px rgba(0,0,0,.48),
+    0 1px 0 rgba(255,255,255,.2);
+}
+.drum::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:50%;
+  height:52px;
+  transform:translateY(-50%);
+  border-block:2px solid rgba(224,148,16,.55);
+  background:rgba(255,214,90,.09);
+  pointer-events:none;
+  z-index:2;
+}
+.drum::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 42%);
+  pointer-events:none;
+  z-index:3;
+}
+.reel.fixed .drum::before{
+  border-block-color:rgba(235,152,0,.85);
+  background:rgba(255,204,51,.22);
+}
+.reel.landed .drum{
+  animation:drumSettle .28s cubic-bezier(.2,1.5,.4,1);
+}
+@keyframes drumSettle{
+  0%{transform:translateY(-5px)}
+  60%{transform:translateY(3px)}
+  100%{transform:translateY(0)}
+}
+.drum-track{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:6px 8px;
+  text-align:center;
+}
+.reel.spinning .drum-track{
+  animation:drumBlur .11s linear infinite;
+}
+@keyframes drumBlur{
+  0%{transform:translateY(-4px);filter:blur(.4px)}
+  50%{transform:translateY(4px);filter:blur(.7px)}
+  100%{transform:translateY(-4px);filter:blur(.4px)}
+}
+.slot-prev,.slot-next{
+  font-size:11.5px;
+  line-height:1.15;
+  color:rgba(34,27,44,.42);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  user-select:none;
+}
+.slot-curr{
+  font-family:"Russo One",Impact,sans-serif;
+  font-size:17px;
+  line-height:1.15;
+  color:var(--ink);
+  min-height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-wrap:anywhere;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+}
+.slot-curr.is-long{font-size:14px;line-height:1.12}
+.slot-curr.is-xlong{font-size:12.5px;line-height:1.1}
+
+.reel select{
+  width:100%;
+  padding:7px 8px;
+  border-radius:7px;
+  background:#12141e;
+  color:var(--fg);
+  border:1px solid #484f69;
+  font-size:13px;
+  cursor:pointer;
+}
+.reel select:disabled{opacity:.55;cursor:default}
+
+.hold-btn{
+  width:100%;
+  cursor:pointer;
+  padding:8px 10px;
+  border-radius:8px;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.03em;
+  color:#e8ecfa;
+  background:linear-gradient(180deg,#3d445c,#242938);
+  border:1px solid #5d6687;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #131620;
+  transition:transform .07s,filter .12s;
+}
+.hold-btn:hover:not(:disabled){filter:brightness(1.12)}
+.hold-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #131620}
+.hold-btn:disabled{opacity:.48;cursor:default}
+.reel.fixed .hold-btn{
+  color:#2b1b00;
+  background:linear-gradient(180deg,#ffe580,#e3a018);
+  border-color:#fff2b8;
+  box-shadow:0 0 12px rgba(255,204,54,.55),0 3px 0 #7b5203;
+}
+
+/* Control Deck & LED Display */
+.deck{
+  margin-top:16px;
+  padding:14px 16px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#252236,#151320);
+  border:2px solid var(--brass-3);
+  display:grid;
+  grid-template-columns:minmax(0,260px) minmax(0,1fr);
+  gap:14px;
+  align-items:center;
+}
+@media(max-width:680px){
+  .deck{grid-template-columns:1fr}
+}
+#go{
+  cursor:pointer;
+  padding:16px 22px;
+  border-radius:14px;
+  border:2px solid #ffd570;
+  font-family:"Russo One",Impact,sans-serif;
+  font-weight:400;
+  font-size:22px;
+  letter-spacing:.06em;
+  color:#fffdf4;
+  text-shadow:0 2px 3px rgba(0,0,0,.6);
+  background:linear-gradient(180deg,#ff4b4b 0%,#d91829 52%,#960b18 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,215,215,.55),
+    0 6px 0 #5a050d,
+    0 10px 22px rgba(217,24,41,.45);
+  transition:transform .08s,box-shadow .08s,filter .15s;
+}
+#go:hover:not(:disabled){filter:brightness(1.08)}
+#go:active:not(:disabled){
+  transform:translateY(4px);
+  box-shadow:inset 0 2px 0 rgba(255,215,215,.4),0 2px 0 #5a050d,0 4px 10px rgba(0,0,0,.5);
+}
+#go:disabled{opacity:.6;cursor:default;filter:saturate(.75)}
+
+.led-screen{
+  min-height:58px;
+  display:flex;
+  align-items:center;
+  padding:10px 14px;
+  border-radius:10px;
+  background:radial-gradient(circle at 50% 50%,#211608,var(--led-bg));
+  border:2px solid #443722;
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.9);
+  color:var(--led-fg);
+  font-family:"Inter",monospace;
+  font-weight:700;
+  font-size:14.5px;
+  letter-spacing:.02em;
+  text-shadow:0 0 8px rgba(255,182,54,.55);
+}
+
+/* Side Mechanical Lever (Desktop) */
+.lever-wrap{
+  display:none;
+}
+@media(min-width:920px){
+  .lever-wrap{
+    display:block;
+    position:absolute;
+    right:0;
+    top:165px;
+    width:70px;
+    height:240px;
+  }
+}
+.lever-mount{
+  position:absolute;
+  left:0;top:110px;
+  width:24px;height:66px;
+  border-radius:0 12px 12px 0;
+  background:linear-gradient(180deg,var(--chrome-1),var(--chrome-2) 55%,var(--chrome-3));
+  border:2px solid var(--brass-3);
+  border-left:0;
+  box-shadow:2px 4px 10px rgba(0,0,0,.6);
+}
+#lever{
+  position:absolute;
+  left:10px;top:0;
+  width:56px;height:190px;
+  background:transparent;
+  border:0;
+  padding:0;
+  cursor:pointer;
+  transform-origin:16px 142px;
+  transition:transform .24s cubic-bezier(.35,1.4,.5,1);
+}
+#lever:disabled{cursor:default;opacity:.7}
+#lever.pulling{
+  transform:rotate(38deg) scaleY(.86);
+}
+.lever-shaft{
+  position:absolute;
+  left:18px;top:34px;
+  width:11px;height:112px;
+  border-radius:6px;
+  background:linear-gradient(90deg,#7c8799,#f7f9fc 45%,#697385);
+  box-shadow:2px 2px 6px rgba(0,0,0,.55);
+}
+.lever-knob{
+  position:absolute;
+  left:6px;top:2px;
+  width:36px;height:36px;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#ff9e9e,#e0182b 58%,#750610);
+  border:2px solid rgba(255,220,220,.45);
+  box-shadow:0 5px 12px rgba(0,0,0,.6);
+}
+#lever:hover:not(:disabled) .lever-knob{filter:brightness(1.12)}
+
+/* History Panel */
+.history-panel{
+  margin-top:22px;
+  padding:18px;
+  border-radius:18px;
+  background:linear-gradient(180deg,#1d1d30,#141422);
+  border:2px solid rgba(231,184,75,.55);
+  box-shadow:0 14px 36px rgba(0,0,0,.55);
+}
+.history-panel h2{
+  font-family:"Russo One",sans-serif;
+  font-weight:400;
+  font-size:20px;
+  margin:0 0 12px;
+  color:#ffe394;
+}
+.scroll{overflow-x:auto;border-radius:10px;border:1px solid #383b58}
+table{border-collapse:collapse;width:100%;background:#181929;min-width:540px}
+th,td{border:1px solid #2f324c;padding:9px 11px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#23253b;color:#ffe394;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+.bar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+@media(prefers-reduced-motion:reduce){
+  .bulb,.btn-save.is-dirty,#note.is-error,.reel.landed .drum,.reel.spinning .drum-track{animation:none!important}
+  #lever{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="machine-stage">
+  <button id="lever" type="button" class="lever-wrap" aria-label="Потянуть рычаг автомата" title="Потянуть рычаг (Крутить)">
+    <span class="lever-mount" aria-hidden="true"></span>
+    <span class="lever-shaft" aria-hidden="true"></span>
+    <span class="lever-knob" aria-hidden="true"></span>
+  </button>
+
+  <main class="cabinet" id="cabinet">
+    <span class="rivet tl" aria-hidden="true"></span>
+    <span class="rivet tr" aria-hidden="true"></span>
+    <span class="rivet bl" aria-hidden="true"></span>
+    <span class="rivet br" aria-hidden="true"></span>
+
+    <header class="marquee">
+      <h1>Барабан игровых идей</h1>
+      <div class="bulbs" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+    </header>
+
+    <div class="topbar">
+      <p class="topbar-hint">Выберите значение или нажмите «Зафиксировать», чтобы барабан не крутился. Изменения можно сохранить прямо в этот файл.</p>
+      <div class="topbar-actions">
+        <button id="sound-btn" type="button" class="btn-chrome">🔊 Звук</button>
+        <button id="gear" type="button" class="btn-chrome" aria-expanded="false" aria-controls="cfg">⚙️ Списки</button>
+        <button id="save-btn" type="button" class="btn-chrome btn-save">💾 Сохранить файл</button>
+      </div>
+    </div>
+
+    <section id="cfg" hidden="">
+      <div class="cfg-head">
+        <h2>Редактор жанров, сеттингов и механик</h2>
+        <div class="tabs" role="tablist" aria-label="Категории">
+          <button type="button" class="tab-btn active" data-tab="g" role="tab" aria-selected="true">Жанры</button>
+          <button type="button" class="tab-btn" data-tab="s" role="tab" aria-selected="false">Сеттинги</button>
+          <button type="button" class="tab-btn" data-tab="m" role="tab" aria-selected="false">Механики</button>
+        </div>
+      </div>
+
+      <form id="add">
+        <select id="kind" aria-label="Категория">
+          <option value="g">Жанр</option>
+          <option value="s">Сеттинг</option>
+          <option value="m">Механика</option>
+        </select>
+        <input id="val" maxlength="60" placeholder="Введите название..." aria-label="Название">
+        <button type="submit" class="btn-add">+ Добавить</button>
+      </form>
+
+      <div id="note" aria-live="polite"></div>
+
+      <div class="filter-row">
+        <input id="filter" type="search" placeholder="Поиск по текущему списку..." aria-label="Поиск по списку">
+      </div>
+      <div class="items-scroll">
+        <ul id="items-list"></ul>
+      </div>
+    </section>
+
+    <div class="reel-bezel">
+      <span class="payline-arrow left" aria-hidden="true"></span>
+      <span class="payline-arrow right" aria-hidden="true"></span>
+      <div class="reels" id="reels"></div>
+    </div>
+
+    <div class="deck">
+      <button id="go" type="button">🎰 КРУТИТЬ</button>
+      <div id="msg" class="led-screen" aria-live="polite">Готов к игре! Нажмите «Крутить» или потяните рычаг.</div>
+    </div>
+  </main>
+
+  <section class="history-panel">
+    <h2>Сохранённые сочетания</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>№</th><th>Жанр</th><th>Сеттинг</th><th>Механика 1</th><th>Механика 2</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="bar">
+      <button id="copy" type="button" class="btn-chrome">📋 Скопировать таблицу</button>
+      <button id="clear" type="button" class="btn-chrome">🗑️ Очистить историю</button>
+    </div>
+  </section>
+</div>
+
+<script id="app-data" type="application/json">
+{
+  "savedAt": 1796406526034,
+  "g": [
+    "Экшн",
+    "Ролевые",
+    "Стратегия",
+    "Квест",
+    "Симулятор",
+    "Казуальные",
+    "Ритм",
+    "Словари (игры в слова)",
+    "Ужасы",
+    "Детектив",
+    "Строительство",
+    "Гонки",
+    "Спорт",
+    "Экстремальный спорт",
+    "Боевые искусства",
+    "Танцы",
+    "Музыка",
+    "Фермерство",
+    "Кулинария",
+    "Хирургия",
+    "Хакерство",
+    "Охота",
+    "Воровство",
+    "Бизнес",
+    "Разработка игр",
+    "Колонизация",
+    "Война",
+    "Эволюция",
+    "Жизнь",
+    "Виртуальные животные",
+    "Транспорт",
+    "Авиация",
+    "Пазл",
+    "Медитация"
+  ],
+  "s": [
+    "Ужасы",
+    "Детектив",
+    "Строительство",
+    "Гонки",
+    "Спорт",
+    "Экстремальный спорт",
+    "Боевые искусства",
+    "Танцы",
+    "Музыка",
+    "Фермерство",
+    "Кулинария",
+    "Хирургия",
+    "Хакерство",
+    "Охота",
+    "Воровство",
+    "Бизнес",
+    "Разработка игр",
+    "Колонизация",
+    "Война",
+    "Эволюция",
+    "Жизнь",
+    "Виртуальные животные",
+    "Транспорт",
+    "Авиация",
+    "Научная фантастика",
+    "Космос",
+    "Чужие",
+    "НЛО",
+    "Киберпанк",
+    "Технологии",
+    "Сумасшедшая наука",
+    "Путешествие во времени",
+    "Фэнтези",
+    "Мифология",
+    "Вампиры",
+    "Оборотни",
+    "Зомби",
+    "Подземелья",
+    "Тайны",
+    "История",
+    "Альтернативная история",
+    "Средневековье",
+    "Дикий запад",
+    "Пираты",
+    "Антиутопия",
+    "Постапокалиптика",
+    "Катастрофа",
+    "Преступление",
+    "Наёмные убийцы",
+    "Шпионы",
+    "Тюрьма",
+    "Закон",
+    "Правительство",
+    "Город",
+    "Школа",
+    "Больница",
+    "Кино",
+    "Мода",
+    "Экспедиция",
+    "Ниндзя",
+    "Супергерои",
+    "Комедия",
+    "Романтика",
+    "Абстракция",
+    "Подводный мир",
+    "Магазин",
+    "Косметика",
+    "Животные",
+    "Электроника",
+    "Автомобили",
+    "роботы"
+  ],
+  "m": [
+    "баланс",
+    "блоки",
+    "бой",
+    "боссы",
+    "буквенные поля",
+    "ввод команд",
+    "взлом замков",
+    "взлом через мини-игры",
+    "взлёт и посадка",
+    "вождение",
+    "выбор проектов",
+    "выпуск релизов",
+    "выслеживание",
+    "выстрел",
+    "головоломки",
+    "дедукция",
+    "диалоги",
+    "диалоги с выбором",
+    "добыча материалов",
+    "допросы",
+    "доходы и расходы",
+    "дрессировка",
+    "дрифт",
+    "заказы",
+    "захват территорий",
+    "захват точек",
+    "игра на инструментах",
+    "имитация деятельности",
+    "инвентарь",
+    "инструменты",
+    "исследование",
+    "карьера",
+    "командование",
+    "комбо",
+    "кормление",
+    "короткие сессии",
+    "лимит ходов",
+    "маршруты",
+    "маскировка",
+    "матчи",
+    "мутации",
+    "набор очков",
+    "навыки",
+    "нажатия в такт",
+    "найм",
+    "нехватка ресурсов",
+    "нитро",
+    "отбор",
+    "отношения",
+    "оценка точности",
+    "перевозка грузов",
+    "пилотирование",
+    "повторение движений в ритм",
+    "поиск предметов",
+    "посадка",
+    "потребности",
+    "прицеливание",
+    "прогрессия",
+    "прокачка",
+    "простое управление",
+    "прыжки",
+    "прятки",
+    "разведка",
+    "развитие вида",
+    "развитие технологий",
+    "разгон",
+    "размещение объектов",
+    "расширение",
+    "рецепты",
+    "сбор улик",
+    "сбор урожая",
+    "сбыт добычи",
+    "снабжение",
+    "составление и угадывание слов",
+    "сочинение",
+    "стелс",
+    "тайм-менеджмент",
+    "таймер",
+    "тайминг",
+    "тактика",
+    "топливо",
+    "точные движения",
+    "трюки",
+    "тюнинг",
+    "удары",
+    "уклонения",
+    "управление командой",
+    "управление показателями",
+    "управление ресурсами и юнитами",
+    "уход",
+    "шкала рассудка"
+  ],
+  "hist": [
+    [
+      "Охота",
+      "Война",
+      "удары",
+      "поиск предметов"
+    ],
+    [
+      "Экшн",
+      "Супергерои",
+      "нитро",
+      "рецепты"
+    ],
+    [
+      "Спорт",
+      "Больница",
+      "тюнинг",
+      "дедукция"
+    ],
+    [
+      "Ритм",
+      "Воровство",
+      "прыжки",
+      "тайм-менеджмент"
+    ],
+    [
+      "Хакерство",
+      "Киберпанк",
+      "захват точек",
+      "головоломки"
+    ],
+    [
+      "Фермерство",
+      "Танцы",
+      "простое управление",
+      "навыки"
+    ],
+    [
+      "Фермерство",
+      "Подводный мир",
+      "составление и угадывание слов",
+      "исследование"
+    ],
+    [
+      "Строительство",
+      "Фермерство",
+      "мутации",
+      "сочинение"
+    ],
+    [
+      "Авиация",
+      "Гонки",
+      "сбор улик",
+      "выстрел"
+    ],
+    [
+      "Строительство",
+      "Гонки",
+      "доходы и расходы",
+      "захват территорий"
+    ],
+    [
+      "Ритм",
+      "Гонки",
+      "дедукция",
+      "расширение"
+    ]
+  ]
+}
+</script>
+
+<script>
+const CLEAN_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+const DATA_OPEN = "<scr" + 'ipt id="app-data" type="application/json">';
+const DATA_CLOSE = "</scr" + "ipt>";
+
+const $ = id => document.getElementById(id);
+const norm = s => s.trim().replace(/\s+/g, " ").toLowerCase().replace(/ё/g, "е");
+
+const META = {
+  g: { label: "Жанр", tab: "Жанры", dupMsg: "второй одинаковый жанр", genPlural: "жанров", added: "Добавлен жанр", deleted: "Удалён жанр", min: 1 },
+  s: { label: "Сеттинг", tab: "Сеттинги", dupMsg: "второй одинаковый сеттинг", genPlural: "сеттингов", added: "Добавлен сеттинг", deleted: "Удалён сеттинг", min: 1 },
+  m: { label: "Механика", tab: "Механики", dupMsg: "вторую одинаковую механику", genPlural: "механик", added: "Добавлена механика", deleted: "Удалена механика", min: 2 }
+};
+
+let rawData = { savedAt: 0, g: [], s: [], m: [], hist: [] };
+try {
+  rawData = JSON.parse($("app-data").textContent);
+} catch (e) {}
+
+const D = {
+  g: Array.isArray(rawData.g) ? [...rawData.g] : [],
+  s: Array.isArray(rawData.s) ? [...rawData.s] : [],
+  m: Array.isArray(rawData.m) ? [...rawData.m] : []
+};
+let hist = Array.isArray(rawData.hist) ? rawData.hist.filter(r => Array.isArray(r) && r.length === 4) : [];
+
+let busy = false;
+let armed = false;
+let dirty = false;
+let activeTab = "g";
+let savedFileHandle = null;
+
+function markDirty() {
+  dirty = true;
+  updateSaveButton();
+}
+
+function updateSaveButton() {
+  const b = $("save-btn");
+  b.classList.toggle("is-dirty", dirty);
+  b.textContent = dirty ? "💾 Сохранить изменения ●" : "💾 Сохранить файл";
+}
+
+// One-time migration from legacy localStorage if file was never saved yet
+if (!rawData.savedAt) {
+  let migrated = false;
+  try {
+    const oldOwn = JSON.parse(localStorage.getItem("own") || "[]");
+    if (Array.isArray(oldOwn)) {
+      oldOwn.forEach(item => {
+        if (item && D[item.k] && typeof item.v === "string") {
+          const clean = item.v.trim().replace(/\s+/g, " ");
+          if (clean && !D[item.k].some(x => norm(x) === norm(clean))) {
+            D[item.k].push(clean);
+            migrated = true;
+          }
+        }
+      });
+    }
+    const oldHist = JSON.parse(localStorage.getItem("hist") || "[]");
+    if (Array.isArray(oldHist) && oldHist.length && !hist.length) {
+      hist = oldHist.filter(r => Array.isArray(r) && r.length === 4);
+      if (hist.length) migrated = true;
+    }
+  } catch (e) {}
+  if (migrated) markDirty();
+}
+
+// Synthesized Web Audio API Sound Engine
+const SoundFX = (() => {
+  let ctx = null;
+  let master = null;
+  let lastTick = 0;
+  let enabled = true;
+  try { enabled = localStorage.getItem("slot_sound") !== "0"; } catch (e) {}
+
+  function ensure() {
+    if (!enabled) return null;
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.35;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function tone(freq, type, startOffset, dur, vol, endFreq) {
+    const c = ensure();
+    if (!c) return;
+    try {
+      const t = c.currentTime + (startOffset || 0);
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type || "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol || 0.25, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+
+  return {
+    isEnabled: () => enabled,
+    toggle() {
+      enabled = !enabled;
+      try { localStorage.setItem("slot_sound", enabled ? "1" : "0"); } catch (e) {}
+      if (enabled) tone(660, "sine", 0, 0.09, 0.22, 880);
+      return enabled;
+    },
+    playLever() {
+      tone(190, "sawtooth", 0, 0.14, 0.28, 72);
+      tone(420, "square", 0.04, 0.03, 0.12, 280);
+      tone(460, "square", 0.09, 0.03, 0.12, 310);
+      tone(520, "square", 0.14, 0.03, 0.12, 360);
+    },
+    playTick(idx) {
+      if (!enabled) return;
+      const now = performance.now();
+      if (now - lastTick < 55) return;
+      lastTick = now;
+      tone(540 + idx * 75, "triangle", 0, 0.028, 0.09, 320);
+    },
+    playReelStop(idx) {
+      const chimes = [523.25, 587.33, 659.25, 783.99];
+      tone(125, "sine", 0, 0.12, 0.42, 48);
+      tone(chimes[idx] || 523.25, "triangle", 0.015, 0.2, 0.24);
+    },
+    playWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        tone(f, "triangle", i * 0.075, 0.26, 0.26);
+        tone(f * 2, "sine", i * 0.075 + 0.02, 0.16, 0.1);
+      });
+      tone(2200, "sine", 0.34, 0.18, 0.16, 2600);
+      tone(2750, "sine", 0.43, 0.22, 0.14, 3100);
+    },
+    playError() {
+      tone(185, "sawtooth", 0, 0.13, 0.26, 150);
+      tone(155, "sawtooth", 0.16, 0.18, 0.28, 120);
+    },
+    playHold(locked) {
+      tone(locked ? 740 : 480, "sine", 0, 0.07, 0.22, locked ? 920 : 340);
+    },
+    playSave() {
+      tone(587.33, "sine", 0, 0.1, 0.22);
+      tone(880, "sine", 0.09, 0.2, 0.25);
+    },
+    playDelete() {
+      tone(340, "triangle", 0, 0.09, 0.2, 170);
+    }
+  };
+})();
+
+function updateSoundBtn() {
+  const on = SoundFX.isEnabled();
+  $("sound-btn").textContent = on ? "🔊 Звук" : "🔇 Без звука";
+  $("sound-btn").setAttribute("aria-pressed", String(on));
+}
+
+// Build 4 Reels
+const R = [
+  { name: "Жанр", key: "g" },
+  { name: "Сеттинг", key: "s" },
+  { name: "Механика 1", key: "m" },
+  { name: "Механика 2", key: "m" }
+];
+
+const els = R.map((cfg, i) => {
+  const d = document.createElement("div");
+  d.className = "reel";
+  d.innerHTML =
+    `<div class="reel-head"><b>${cfg.name}</b><span class="hold-badge">🔒 HOLD</span></div>` +
+    `<div class="drum"><div class="drum-track">` +
+    `<div class="slot-prev"></div><div class="slot-curr">?</div><div class="slot-next"></div>` +
+    `</div></div>` +
+    `<select id="s${i}" aria-label="${cfg.name}"><option value="">🎲 Случайно</option></select>` +
+    `<button id="l${i}" type="button" class="hold-btn">Зафиксировать</button>`;
+  $("reels").append(d);
+
+  const s = d.querySelector("select");
+  const l = d.querySelector(".hold-btn");
+  const prev = d.querySelector(".slot-prev");
+  const curr = d.querySelector(".slot-curr");
+  const next = d.querySelector(".slot-next");
+
+  const obj = { d, s, l, prev, curr, next, key: cfg.key, value: "?" };
+
+  s.onchange = () => {
+    if (s.value) setDrum(obj, s.value);
+    SoundFX.playHold(!!s.value);
+    sync();
+  };
+  l.onclick = () => {
+    if (busy) return;
+    if (s.value) {
+      s.value = "";
+      SoundFX.playHold(false);
+    } else if (obj.value !== "?" && D[cfg.key].includes(obj.value)) {
+      s.value = obj.value;
+      SoundFX.playHold(true);
+    }
+    sync();
+  };
+  return obj;
+});
+
+function setDrum(e, text) {
+  const list = D[e.key];
+  e.value = text;
+  e.curr.textContent = text;
+  e.curr.classList.toggle("is-long", text.length > 18 && text.length <= 26);
+  e.curr.classList.toggle("is-xlong", text.length > 26);
+  const idx = list.indexOf(text);
+  if (idx !== -1 && list.length > 1) {
+    e.prev.textContent = list[(idx - 1 + list.length) % list.length];
+    e.next.textContent = list[(idx + 1) % list.length];
+  } else if (list.length >= 2) {
+    e.prev.textContent = list[list.length - 1];
+    e.next.textContent = list[0];
+  } else {
+    e.prev.textContent = "";
+    e.next.textContent = "";
+  }
+}
+
+function sync() {
+  els.forEach((e, i) => {
+    const locked = !!e.s.value;
+    e.d.classList.toggle("fixed", locked);
+    e.l.textContent = locked ? "Снять фиксацию" : "Зафиксировать";
+    e.l.disabled = busy || (!locked && (e.value === "?" || !D[e.key].includes(e.value)));
+    e.s.disabled = busy;
+    if (i > 1) {
+      const other = els[5 - i].s.value;
+      [...e.s.options].forEach(o => {
+        o.disabled = !!o.value && o.value === other;
+      });
+    }
+  });
+  $("go").disabled = busy;
+  $("lever").disabled = busy;
+}
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const pickFiltered = (list, exclude) => {
+  const pool = exclude ? list.filter(v => v !== exclude) : list;
+  return pick(pool.length ? pool : list);
+};
+
+function roll() {
+  const r = els.map(e => e.s.value);
+  if (!r[0]) r[0] = pickFiltered(D.g, r[1]);
+  if (!r[1]) r[1] = pickFiltered(D.s, r[0]);
+  if (!r[2]) r[2] = pickFiltered(D.m, r[3]);
+  if (!r[3]) r[3] = pickFiltered(D.m, r[2]);
+  return r;
+}
+
+const seen = r => hist.some(h => h[0] === r[0] && h[1] === r[1] && [h[2], h[3]].sort().join("\u0000") === [r[2], r[3]].sort().join("\u0000"));
+
+function renderHistory() {
+  $("rows").replaceChildren(...(hist.length ? hist : [null]).map((h, i) => {
+    const tr = document.createElement("tr");
+    if (!h) {
+      const td = tr.insertCell();
+      td.colSpan = 5;
+      td.textContent = "Пока пусто. Нажмите «Крутить» или потяните рычаг!";
+    } else {
+      [i + 1, ...h].forEach(v => { tr.insertCell().textContent = v; });
+    }
+    return tr;
+  }));
+}
+
+function showNote(text, type) {
+  const el = $("note");
+  el.textContent = text;
+  el.classList.remove("is-ok", "is-error");
+  if (type === "ok") el.classList.add("is-ok");
+  if (type === "error") {
+    void el.offsetWidth;
+    el.classList.add("is-error");
+  }
+}
+
+function renderList() {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    const k = btn.dataset.tab;
+    const isAct = k === activeTab;
+    btn.classList.toggle("active", isAct);
+    btn.setAttribute("aria-selected", String(isAct));
+    btn.textContent = `${META[k].tab} (${D[k].length})`;
+  });
+
+  const q = norm($("filter").value || "");
+  const list = D[activeTab];
+  const filtered = q ? list.filter(v => norm(v).includes(q)) : list;
+
+  if (!filtered.length) {
+    const li = document.createElement("li");
+    li.style.color = "#b8b4d0";
+    li.style.fontSize = "13px";
+    li.textContent = "Ничего не найдено.";
+    $("items-list").replaceChildren(li);
+    return;
+  }
+
+  $("items-list").replaceChildren(...filtered.map(val => {
+    const li = document.createElement("li");
+    li.className = "chip";
+    li.dataset.norm = norm(val);
+
+    const span = document.createElement("span");
+    span.textContent = val;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "✕";
+    btn.setAttribute("aria-label", `Удалить: ${val}`);
+    btn.title = `Удалить «${val}»`;
+    btn.onclick = () => deleteItem(activeTab, val);
+
+    li.append(span, btn);
+    return li;
+  }));
+}
+
+function refreshDropdowns() {
+  els.forEach(e => {
+    const list = D[e.key];
+    const curSelect = e.s.value;
+    e.s.length = 1;
+    list.forEach(v => e.s.add(new Option(v, v)));
+    e.s.value = list.includes(curSelect) ? curSelect : "";
+    if (e.value !== "?" && !list.includes(e.value)) {
+      setDrum(e, "?");
+    } else if (e.value !== "?") {
+      setDrum(e, e.value);
+    } else {
+      setDrum(e, "?");
+    }
+  });
+  sync();
+}
+
+function deleteItem(k, val) {
+  if (busy) return;
+  const meta = META[k];
+  if (D[k].length <= meta.min) {
+    SoundFX.playError();
+    showNote(`Нельзя удалить последний вариант: в категории «${meta.tab}» должно оставаться хотя бы ${meta.min}.`, "error");
+    return;
+  }
+  const idx = D[k].indexOf(val);
+  if (idx === -1) return;
+  D[k].splice(idx, 1);
+  markDirty();
+  SoundFX.playDelete();
+  showNote(`${meta.deleted}: «${val}».`, "ok");
+  refreshDropdowns();
+  renderList();
+}
+
+function flashExistingChip(valNorm) {
+  const chip = [...$("items-list").children].find(li => li.dataset.norm === valNorm);
+  if (!chip) return;
+  chip.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  chip.classList.add("dup-flash");
+  setTimeout(() => chip.classList.remove("dup-flash"), 1600);
+}
+
+// Spin Routine
+function startSpin() {
+  if (busy) return;
+  let r = roll();
+  for (let k = 0; k < 220 && seen(r); k++) r = roll();
+  const dup = seen(r);
+
+  busy = true;
+  $("cabinet").classList.remove("is-win");
+  $("cabinet").classList.add("is-spinning");
+  $("lever").classList.add("pulling");
+  setTimeout(() => $("lever").classList.remove("pulling"), 340);
+
+  SoundFX.playLever();
+  $("msg").textContent = "Барабаны вращаются...";
+  sync();
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let done = 0;
+
+  els.forEach((e, i) => {
+    const finish = () => {
+      e.d.classList.remove("spinning");
+      setDrum(e, r[i]);
+      if (!e.s.value && !calm) {
+        e.d.classList.add("landed");
+        setTimeout(() => e.d.classList.remove("landed"), 320);
+        SoundFX.playReelStop(i);
+      }
+      if (++done === 4) {
+        busy = false;
+        $("cabinet").classList.remove("is-spinning");
+        if (dup) {
+          SoundFX.playError();
+          $("msg").textContent = "Такое сочетание уже было! Снимите фиксацию с одного из барабанов.";
+        } else {
+          hist.push(r);
+          markDirty();
+          renderHistory();
+          $("cabinet").classList.add("is-win");
+          setTimeout(() => $("cabinet").classList.remove("is-win"), 1600);
+          SoundFX.playWin();
+          $("msg").textContent = `Идея #${hist.length}: ${r[0]} • ${r[1]} • ${r[2]} + ${r[3]}`;
+        }
+        sync();
+      }
+    };
+
+    if (e.s.value || calm) return finish();
+
+    e.d.classList.add("spinning");
+    const stopAt = performance.now() + 850 + i * 440;
+    (function tick() {
+      if (performance.now() >= stopAt) return finish();
+      setDrum(e, pick(D[e.key]));
+      SoundFX.playTick(i);
+      setTimeout(tick, 70);
+    })();
+  });
+}
+
+$("go").onclick = startSpin;
+$("lever").onclick = startSpin;
+
+$("sound-btn").onclick = () => {
+  SoundFX.toggle();
+  updateSoundBtn();
+};
+
+$("gear").onclick = () => {
+  const c = $("cfg");
+  c.hidden = !c.hidden;
+  $("gear").setAttribute("aria-expanded", String(!c.hidden));
+  if (!c.hidden) renderList();
+};
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    $("kind").value = activeTab;
+    $("filter").value = "";
+    renderList();
+  };
+});
+
+$("kind").onchange = () => {
+  activeTab = $("kind").value;
+  $("filter").value = "";
+  renderList();
+};
+
+$("filter").oninput = () => renderList();
+
+$("add").onsubmit = ev => {
+  ev.preventDefault();
+  if (busy) return;
+  const k = $("kind").value;
+  const v = $("val").value.trim().replace(/\s+/g, " ");
+  const meta = META[k];
+
+  if (!v) {
+    SoundFX.playError();
+    showNote("Введите название перед добавлением.", "error");
+    return;
+  }
+
+  const nv = norm(v);
+  const existing = D[k].find(x => norm(x) === nv);
+  if (existing) {
+    SoundFX.playError();
+    activeTab = k;
+    $("filter").value = "";
+    renderList();
+    showNote(`⚠️ Дубль! Вы добавили ${meta.dupMsg}: «${existing}» уже есть в списке ${meta.genPlural}.`, "error");
+    flashExistingChip(nv);
+    return;
+  }
+
+  D[k].push(v);
+  markDirty();
+  SoundFX.playHold(true);
+
+  const alsoIn = Object.keys(META)
+    .filter(other => other !== k && D[other].some(x => norm(x) === nv))
+    .map(other => META[other].tab.toLowerCase());
+  const extra = alsoIn.length ? ` (примечание: также есть в категории «${alsoIn.join(", ")}»)` : "";
+
+  activeTab = k;
+  $("val").value = "";
+  $("filter").value = "";
+  showNote(`${meta.added}: «${v}».${extra}`, "ok");
+  refreshDropdowns();
+  renderList();
+};
+
+$("copy").onclick = () => {
+  const t = [["Жанр", "Сеттинг", "Механика 1", "Механика 2"], ...hist].map(r => r.join("\t")).join("\n");
+  const fail = () => {
+    getSelection().selectAllChildren($("rows"));
+    $("msg").textContent = "Таблица выделена — скопируйте её вручную (Ctrl+C).";
+  };
+  try {
+    navigator.clipboard.writeText(t).then(() => {
+      SoundFX.playSave();
+      $("msg").textContent = "Таблица скопирована в буфер обмена.";
+    }, fail);
+  } catch (e) {
+    fail();
+  }
+};
+
+$("clear").onclick = () => {
+  if (busy) return;
+  if (!armed) {
+    armed = true;
+    $("clear").textContent = "Нажмите ещё раз, чтобы удалить всё";
+    return;
+  }
+  armed = false;
+  $("clear").textContent = "🗑️ Очистить историю";
+  hist = [];
+  markDirty();
+  SoundFX.playDelete();
+  renderHistory();
+  $("msg").textContent = "История очищена. Не забудьте сохранить изменения в файл.";
+};
+
+// Self-Overwriting File Save
+function getCurrentFileName() {
+  try {
+    const last = decodeURIComponent(location.pathname).split("/").pop();
+    if (last && /\.html?$/i.test(last)) return last;
+  } catch (e) {}
+  return "Барабан игровых идей.html";
+}
+
+function buildUpdatedHtml() {
+  const payload = JSON.stringify({
+    savedAt: Date.now(),
+    g: D.g,
+    s: D.s,
+    m: D.m,
+    hist
+  }, null, 2).replace(/<\//g, "<\\/");
+  const start = CLEAN_HTML.indexOf(DATA_OPEN);
+  const end = CLEAN_HTML.indexOf(DATA_CLOSE, start);
+  if (start === -1 || end === -1) throw new Error("DATA_BLOCK_MISSING");
+  return CLEAN_HTML.slice(0, start) + DATA_OPEN + "\n" + payload + "\n" + CLEAN_HTML.slice(end);
+}
+
+async function saveToFile() {
+  const fileName = getCurrentFileName();
+  let html;
+  try {
+    html = buildUpdatedHtml();
+  } catch (e) {
+    SoundFX.playError();
+    $("msg").textContent = "Ошибка подготовки данных к сохранению.";
+    return;
+  }
+
+  if (savedFileHandle) {
+    try {
+      const w = await savedFileHandle.createWritable();
+      await w.write(html);
+      await w.close();
+      dirty = false;
+      updateSaveButton();
+      SoundFX.playSave();
+      $("msg").textContent = `Изменения сохранены в файл «${savedFileHandle.name}».`;
+      return;
+    } catch (e) {
+      savedFileHandle = null;
+    }
+  }
+
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{ description: "HTML-файл", accept: { "text/html": [".html", ".htm"] } }]
+      });
+      const w = await handle.createWritable();
+      await w.write(html);
+      await w.close();
+      savedFileHandle = handle;
+      dirty = false;
+      updateSaveButton();
+      SoundFX.playSave();
+      $("msg").textContent = `Изменения сохранены в файл «${handle.name}». При следующем нажатии перезапишется сразу.`;
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        $("msg").textContent = "Сохранение отменено.";
+        return;
+      }
+    }
+  }
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  dirty = false;
+  updateSaveButton();
+  SoundFX.playSave();
+  $("msg").textContent = `Файл «${fileName}» скачан с изменениями — замените им старый файл в папке.`;
+}
+
+$("save-btn").onclick = saveToFile;
+
+window.addEventListener("beforeunload", e => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+updateSoundBtn();
+updateSaveButton();
+refreshDropdowns();
+renderHistory();
+renderList();
+</script></body></html>
